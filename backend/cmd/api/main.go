@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -10,6 +11,8 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+
+	"alimmun.com/backend/internal/database"
 )
 
 func main() {
@@ -28,6 +31,30 @@ func main() {
 }
 
 func run(cfg config) error {
+	db, err := database.Open(cfg.DatabaseURL)
+	if err != nil {
+		return fmt.Errorf("open database: %w", err)
+	}
+
+	pool, err := db.DB()
+	if err != nil {
+		return fmt.Errorf("get db pool: %w", err)
+	}
+	defer func(pool *sql.DB) {
+		if err := pool.Close(); err != nil {
+			slog.Error("failed to close PostgreSQL pool", "error", err)
+		}
+	}(pool)
+
+	pingCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	err = pool.PingContext(pingCtx)
+	cancel()
+	if err != nil {
+		return fmt.Errorf("ping database: %w", err)
+	}
+
+	slog.Info("postgres connection opened")
+
 	server := http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           newMux(),
