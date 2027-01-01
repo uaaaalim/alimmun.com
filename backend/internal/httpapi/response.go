@@ -47,21 +47,28 @@ func WriteError(w http.ResponseWriter, r *http.Request, status int, code string,
 }
 
 func WriteInternalError(w http.ResponseWriter, r *http.Request, err error) {
-	requestId := uuid.NewV4().String()
+	writeServerError(w, r, http.StatusInternalServerError, "internal_error", "an unknown error occurred", err)
+}
 
-	slog.Error(
+func writeServerError(w http.ResponseWriter, r *http.Request, status int, code, message string, err error) {
+	requestID := uuid.NewV4().String()
+
+	slog.ErrorContext(
+		r.Context(),
 		"handler processing error",
-		"request_id", requestId,
+		"request_id", requestID,
 		"path", r.URL.Path,
+		"status", status,
+		"error_code", code,
 		"error", err,
 	)
 
 	writeJSON(
-		w, r, http.StatusInternalServerError,
+		w, r, status,
 		response{
-			Error: &apiError{Code: "internal_error", Message: "an unknown error occurred"},
+			Error: &apiError{Code: code, Message: message},
 			Metadata: map[string]string{
-				"request_id": requestId,
+				"request_id": requestID,
 				"path":       r.URL.Path,
 			},
 		},
