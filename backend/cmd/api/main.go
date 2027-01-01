@@ -14,6 +14,7 @@ import (
 
 	"alimmun.com/backend/internal/cache"
 	"alimmun.com/backend/internal/database"
+	"alimmun.com/backend/internal/httpapi/auth"
 )
 
 func main() {
@@ -76,9 +77,13 @@ func run(cfg config) error {
 
 	slog.Info("Redis connection opened")
 
+	authHandler := auth.CreateAuthHandler()
+
 	server := http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           newMux(),
+		Addr: cfg.HTTPAddr,
+		Handler: newMux(
+			authHandler,
+		),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
