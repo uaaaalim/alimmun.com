@@ -52,7 +52,7 @@ func writeInternalError(w http.ResponseWriter, r *http.Request, err error) {
 
 	slog.Error(
 		"handler processing error",
-		"requestId", requestId,
+		"request_id", requestId,
 		"path", r.URL.Path,
 		"error", err,
 	)

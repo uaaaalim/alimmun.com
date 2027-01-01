@@ -19,6 +19,7 @@ func main() {
 	}
 
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel})))
+	slog.Info("environment loaded", "log_level", cfg.LogLevel)
 
 	if err := run(cfg); err != nil {
 		slog.Error("run() error happened", "error", err)
