@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"alimmun.com/backend/internal/middlewares/httpapi"
+	"alimmun.com/backend/internal/httpapi"
 )
 
 func newMux() *http.ServeMux {
