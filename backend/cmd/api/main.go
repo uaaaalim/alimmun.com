@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"alimmun.com/backend/internal/cache"
 	"alimmun.com/backend/internal/database"
 )
 
@@ -54,7 +55,26 @@ func run(cfg config) error {
 		return fmt.Errorf("ping database: %w", err)
 	}
 
-	slog.Info("postgres connection opened")
+	slog.Info("PostgreSQL connection opened")
+
+	redisClient, err := cache.OpenRedis(cfg.RedisURL)
+	if err != nil {
+		return fmt.Errorf("open redis client: %w", err)
+	}
+	defer func() {
+		if err := redisClient.Close(); err != nil {
+			slog.Error("failed to close redis client", "error", err)
+		}
+	}()
+
+	redisPingCtx, cancelRedisPing := context.WithTimeout(context.Background(), 5*time.Second)
+	err = redisClient.Ping(redisPingCtx).Err()
+	cancelRedisPing()
+	if err != nil {
+		return fmt.Errorf("ping Redis: %w", err)
+	}
+
+	slog.Info("Redis connection opened")
 
 	server := http.Server{
 		Addr:              cfg.HTTPAddr,

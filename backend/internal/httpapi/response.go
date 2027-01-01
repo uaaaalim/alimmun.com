@@ -21,7 +21,7 @@ type apiError struct {
 func writeJSON(w http.ResponseWriter, r *http.Request, status int, body response) {
 	payload, err := json.Marshal(body)
 	if err != nil {
-		writeInternalError(w, r, err)
+		WriteInternalError(w, r, err)
 		return
 	}
 
@@ -42,11 +42,11 @@ func writeMetadata(w http.ResponseWriter, r *http.Request, status int, data any,
 	writeJSON(w, r, status, response{Data: data, Metadata: metadata})
 }
 
-func writeError(w http.ResponseWriter, r *http.Request, status int, code string, message string) {
+func WriteError(w http.ResponseWriter, r *http.Request, status int, code string, message string) {
 	writeJSON(w, r, status, response{Error: &apiError{Code: code, Message: message}})
 }
 
-func writeInternalError(w http.ResponseWriter, r *http.Request, err error) {
+func WriteInternalError(w http.ResponseWriter, r *http.Request, err error) {
 	requestId := uuid.NewV4().String()
 
 	slog.Error(
