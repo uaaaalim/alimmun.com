@@ -18,7 +18,8 @@ import (
 func main() {
 	cfg, err := loadConfig()
 	if err != nil {
-		panic(err)
+		fmt.Fprintf(os.Stderr, "load configuration: %v\n", err)
+		os.Exit(1)
 	}
 
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: cfg.LogLevel})))

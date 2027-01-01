@@ -22,7 +22,6 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, body response
 	payload, err := json.Marshal(body)
 	if err != nil {
 		writeInternalError(w, r, err)
-		slog.Error("failed to marshal response", "error", err)
 		return
 	}
 
