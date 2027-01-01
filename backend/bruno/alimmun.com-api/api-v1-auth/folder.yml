@@ -1,0 +1,7 @@
+info:
+  name: /api/v1/auth
+  type: folder
+  seq: 2
+
+request:
+  auth: inherit

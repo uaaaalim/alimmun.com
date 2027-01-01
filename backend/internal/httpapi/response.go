@@ -34,11 +34,11 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, body response
 	}
 }
 
-func writeData(w http.ResponseWriter, r *http.Request, status int, data any) {
+func WriteData(w http.ResponseWriter, r *http.Request, status int, data any) {
 	writeJSON(w, r, status, response{Data: data})
 }
 
-func writeMetadata(w http.ResponseWriter, r *http.Request, status int, data any, metadata any) {
+func WriteMetadata(w http.ResponseWriter, r *http.Request, status int, data any, metadata any) {
 	writeJSON(w, r, status, response{Data: data, Metadata: metadata})
 }
 
@@ -47,10 +47,10 @@ func WriteError(w http.ResponseWriter, r *http.Request, status int, code string,
 }
 
 func WriteInternalError(w http.ResponseWriter, r *http.Request, err error) {
-	writeServerError(w, r, http.StatusInternalServerError, "internal_error", "an unknown error occurred", err)
+	WriteServerError(w, r, http.StatusInternalServerError, "internal_error", "an unknown error occurred", err)
 }
 
-func writeServerError(w http.ResponseWriter, r *http.Request, status int, code, message string, err error) {
+func WriteServerError(w http.ResponseWriter, r *http.Request, status int, code, message string, err error) {
 	requestID := uuid.NewV4().String()
 
 	slog.ErrorContext(

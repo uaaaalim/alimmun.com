@@ -20,7 +20,10 @@ import (
 func main() {
 	cfg, err := loadConfig()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "load configuration: %v\n", err)
+		_, err := fmt.Fprintf(os.Stderr, "load configuration: %v\n", err)
+		if err != nil {
+			fmt.Printf("failed to load configuration: %v\n", err)
+		}
 		os.Exit(1)
 	}
 
@@ -77,7 +80,9 @@ func run(cfg config) error {
 
 	slog.Info("Redis connection opened")
 
-	authHandler := auth.CreateAuthHandler()
+	authRepository := auth.NewRepository(db)
+	authService := auth.NewService(authRepository)
+	authHandler := auth.CreateHandler(authService, cfg.AppEnv == "prod")
 
 	server := http.Server{
 		Addr: cfg.HTTPAddr,

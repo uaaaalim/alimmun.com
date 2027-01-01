@@ -13,7 +13,7 @@ import (
 
 func WriteDependencyError(w http.ResponseWriter, r *http.Request, err error) {
 	if dependencyUnavailable(err) {
-		writeServerError(w, r, http.StatusServiceUnavailable,
+		WriteServerError(w, r, http.StatusServiceUnavailable,
 			"service_unavailable", "Service temporarily unavailable.", err)
 		return
 	}

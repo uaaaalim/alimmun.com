@@ -7,6 +7,7 @@ import (
 )
 
 type config struct {
+	AppEnv      string
 	HTTPAddr    string
 	LogLevel    slog.Level
 	DatabaseURL string
@@ -15,9 +16,14 @@ type config struct {
 
 func loadConfig() (config, error) {
 	cfg := config{
+		AppEnv:      getEnv("APP_ENV", "prod"),
 		HTTPAddr:    getEnv("HTTP_ADDR", ":8080"),
 		DatabaseURL: getEnv("DATABASE_URL", ""),
 		RedisURL:    getEnv("REDIS_URL", ""),
+	}
+
+	if cfg.AppEnv != "dev" && cfg.AppEnv != "prod" {
+		return config{}, fmt.Errorf("APP_ENV must be dev or prod")
 	}
 	if cfg.HTTPAddr == "" {
 		return config{}, fmt.Errorf("HTTP_ADDR must not be empty")

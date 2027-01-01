@@ -1,8 +1,10 @@
 package auth
 
 type Handler struct {
+	service       *Service
+	secureCookies bool
 }
 
-func CreateAuthHandler() *Handler {
-	return &Handler{}
+func CreateHandler(service *Service, secureCookies bool) *Handler {
+	return &Handler{service: service, secureCookies: secureCookies}
 }
