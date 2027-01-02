@@ -8,6 +8,7 @@ const (
 	RevocationManual   RevocationReason = "manual"
 	RevocationSecurity RevocationReason = "security"
 	RevocationExpired  RevocationReason = "expired"
+	RevocationLimit    RevocationReason = "limit"
 )
 
 type User struct {

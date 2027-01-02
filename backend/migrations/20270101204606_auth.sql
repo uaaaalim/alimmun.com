@@ -17,7 +17,7 @@ CREATE TABLE profiles (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE TYPE session_revocation_reason AS ENUM ('manual', 'security', 'expired');
+CREATE TYPE session_revocation_reason AS ENUM ('manual', 'security', 'expired', 'limit');
 
 CREATE TABLE sessions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
